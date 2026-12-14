@@ -1,0 +1,6 @@
+{
+  "name": "PG77 Slot Lobby",
+  "description": "PG77 Slot Lobby & Simulasi Game Slot Gates of Gatot Kaca 1000 & Wild Bounty Showdown dengan kredit virtual dan fitur lengkap.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

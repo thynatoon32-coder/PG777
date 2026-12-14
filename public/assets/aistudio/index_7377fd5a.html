@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PG77 SLOT — Masuk, Daftar &amp; Lobby Utama</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      /* Ganti URL di bawah jika menggunakan gambar background sendiri */
+      --bg-login-image: url('');
+      --bg-lobby-image: url('');
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #ffffff;
+      user-select: none;
+    }
+
+    /* ================= PENGATURAN TAMPILAN ANTAR HALAMAN ================= */
+    .page-view {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    .page-view.active-view {
+      display: flex;
+    }
+
+    /* =====================================================================
+       BAGIAN 1: HALAMAN MASUK & DAFTAR (LOGIN VIEW)
+       ===================================================================== */
+    #loginView {
+      overflow: hidden;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        var(--bg-login-image),
+        linear-gradient(180deg, #4db8f0 0%, #8cd6f8 46%, #d0f0fd 56%, #f4e2b8 68%, #deb878 100%);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .beach-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .landing-wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 820px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-top: -10px;
+    }
+
+    .logo-emblem {
+      width: 100%;
+      max-width: 490px;
+      margin-bottom: 30px;
+      filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.38));
+      animation: floatLogo 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 64px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .btn-tropical {
+      min-width: 230px;
+      padding: 14px 36px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #32a8df 0%, #2076be 52%, #135ca3 100%);
+      border: 2.5px solid #0d3c6e;
+      border-radius: 10px;
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 3px rgba(10, 42, 82, 0.5),
+        0 6px 14px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-tropical:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.08);
+    }
+
+    .cs-footer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow:
+        -1.5px -1.5px 0 #155da8,
+         1.5px -1.5px 0 #155da8,
+        -1.5px  1.5px 0 #155da8,
+         1.5px  1.5px 0 #155da8,
+         0 2px 5px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .cs-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border: 2px solid #ffffff;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 14px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+      text-shadow: none;
+    }
+
+    /* ================= MODAL UMUM (AUTH & RIWAYAT TRANSAKSI) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(7, 20, 38, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #0f294a 0%, #09192f 100%);
+      border: 2.5px solid #facc15;
+      border-radius: 18px;
+      padding: 22px;
+      color: #f8fafc;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .auth-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+    }
+
+    .auth-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-close:hover {
+      background: rgba(239, 68, 68, 0.75);
+    }
+
+    .form-group { margin-bottom: 12px; text-align: left; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #bae6fd; margin-bottom: 4px; }
+    .auth-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid rgba(147, 197, 253, 0.35); background: rgba(15, 23, 42, 0.9);
+      color: #fff; font-size: 14px; outline: none;
+    }
+    .auth-input:focus { border-color: #fde047; }
+
+    .btn-submit {
+      width: 100%; margin-top: 6px; padding: 12px; border: none; border-radius: 11px;
+      font-size: 15px; font-weight: 900; color: #0f172a;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%); cursor: pointer;
+    }
+
+    .switch-hint { margin-top: 12px; font-size: 12px; color: #cbd5e1; text-align: center; }
+    .switch-hint button { background: none; border: none; color: #fde047; font-weight: 800; cursor: pointer; text-decoration: underline; }
+    .error-msg {
+      display: none; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444;
+      color: #fca5a5; font-size: 12px; padding: 8px; border-radius: 8px; margin-bottom: 10px; text-align: left;
+    }
+
+    /* ================= MODAL RIWAYAT TRANSAKSI ALL ================= */
+    .tx-modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #0f294a 0%, #09192f 100%);
+      border: 2.5px solid #facc15;
+      border-radius: 20px;
+      padding: 20px;
+      color: #f8fafc;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.75);
+    }
+
+    .tx-summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tx-stat-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .tx-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+
+    .tx-stat-val {
+      font-size: 15px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .tx-filter-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tx-tab {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(147, 197, 253, 0.4);
+      background: rgba(30, 58, 138, 0.55);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tx-tab.active {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      border-color: #ffffff;
+      color: #1e1b4b;
+    }
+
+    .tx-list-container {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      min-height: 220px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+
+    .tx-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .tx-type-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .tx-icon-in { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .tx-icon-out { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .tx-icon-game { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid rgba(253, 224, 71, 0.4); }
+
+    .tx-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .tx-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .tx-item-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .tx-amount.plus { color: #4ade80; }
+    .tx-amount.minus { color: #f87171; }
+    .tx-amount.neutral { color: #fde047; }
+
+    .tx-status-badge {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(134, 239, 172, 0.35);
+    }
+
+    .tx-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(250, 204, 21, 0.22);
+    }
+
+    .btn-tx-secondary {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      background: rgba(30, 58, 138, 0.65);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-tx-secondary:hover { filter: brightness(1.12); }
+
+    /* =====================================================================
+       BAGIAN 2: HALAMAN LOBBY UTAMA (LOBBY VIEW)
+       ===================================================================== */
+    #lobbyView {
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        var(--bg-lobby-image),
+        linear-gradient(180deg, #1b78d1 0%, #58c2f6 48%, #c9eefc 63%, #f7e4bc 75%, #dfb774 100%);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 18px;
+    }
+
+    .top-left-capsules {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .profile-capsule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(16, 48, 86, 0.88) 0%, rgba(8, 25, 52, 0.92) 100%);
+      border: 2px solid #facc15;
+      border-radius: 999px;
+      padding: 4px 18px 4px 5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
+      border: 2px solid #fffbeb;
+      display: grid;
+      place-items: center;
+      color: #451a03;
+      font-size: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .profile-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .profile-id {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .balance-capsule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(16, 48, 86, 0.88) 0%, rgba(8, 25, 52, 0.92) 100%);
+      border: 2px solid #facc15;
+      border-radius: 999px;
+      padding: 5px 7px 5px 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .coin-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #eab308);
+      border: 2px solid #92400e;
+      color: #78350f;
+      font-weight: 900;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .balance-value {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      padding-right: 4px;
+    }
+
+    .btn-plus-green {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #dcfce7;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-right-icons {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .top-icon-btn {
+      position: relative;
+      background: none;
+      border: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .top-icon-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .ic-inbox { background: linear-gradient(180deg, #f472b6, #db2777); }
+    .ic-event { background: linear-gradient(180deg, #fbbf24, #d97706); }
+    .ic-hadiah { background: linear-gradient(180deg, #c084fc, #7e22ce); }
+    .ic-transaksi { background: linear-gradient(180deg, #facc15, #ca8a04); color: #1e293b; }
+    .ic-keluar { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+
+    .notif-dot {
+      position: absolute;
+      top: -4px;
+      right: 2px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    /* FILTER TABS BAR */
+    .category-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 4px 18px 8px;
+    }
+
+    .cat-pill {
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .cat-pill:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+      border-color: #ffffff;
+      color: #1e1b4b;
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.55);
+    }
+
+    /* MAIN STAGE */
+    .main-stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 24px 8px 18px;
+      gap: 16px;
+    }
+
+    .beach-character {
+      width: 245px;
+      flex-shrink: 0;
+      align-self: flex-end;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .catalog-grid {
+      flex: 1;
+      max-width: 940px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .game-card {
+      position: relative;
+      aspect-ratio: 1 / 1.04;
+      border-radius: 16px;
+      border: 2.5px solid #fde047;
+      background: #0f172a;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      border-color: #ffffff;
+      box-shadow: 0 12px 24px rgba(250, 204, 21, 0.5);
+    }
+
+    .game-card.selected {
+      outline: 3.5px solid #38bdf8;
+      transform: translateY(-3px);
+    }
+
+    .game-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-ribbon-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-bottom-right-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-caption-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.88) 65%);
+      padding: 16px 6px 6px;
+      text-align: center;
+    }
+
+    .card-game-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px #000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-game-prov {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #fde047;
+      text-transform: uppercase;
+    }
+
+    /* BOTTOM DOCK BAR */
+    .bottom-dock {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 18px 10px;
+    }
+
+    .dock-blue-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+      border: 2.5px solid #60a5fa;
+      border-radius: 999px;
+      padding: 6px 24px 6px 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .dock-left-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-live-chat {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid #fef9c3;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #1e1b4b;
+      font-size: 13.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .btn-promosi {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .dock-center-nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .dock-nav-item {
+      background: none;
+      border: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .dock-nav-item i { font-size: 19px; }
+    .dock-nav-item.active i { color: #7dd3fc; }
+    .dock-nav-item:hover { color: #fde047; transform: translateY(-2px); }
+
+    .btn-mulai-game {
+      padding: 10px 28px;
+      border-radius: 999px;
+      border: 3px solid #fef9c3;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      color: #1e1b4b;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-mulai-game:hover { transform: scale(1.04); }
+    .btn-mulai-game i { font-size: 22px; }
+
+    .mulai-text-stack {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.02;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: left;
+    }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(9, 25, 52, 0.95);
+      border: 2px solid #facc15;
+      color: #fef08a;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .beach-character { display: none; }
+      .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dock-center-nav { gap: 14px; }
+    }
+
+    @media (max-width: 640px) {
+      .logo-emblem { max-width: 330px; margin-bottom: 24px; }
+      .action-buttons { gap: 16px; }
+      .btn-tropical { min-width: 145px; padding: 12px 18px; font-size: 19px; }
+      .cs-footer { font-size: 12px; }
+      .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dock-center-nav { display: none; }
+      .tx-summary-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       VIEW 1: HALAMAN MASUK & DAFTAR
+       ======================================================================= -->
+  <section id="loginView" class="page-view">
+    <svg class="beach-backdrop" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4bb7ef" />
+          <stop offset="60%" stop-color="#9be0fa" />
+          <stop offset="100%" stop-color="#e3f6fe" />
+        </linearGradient>
+        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1986c8" />
+          <stop offset="50%" stop-color="#2faee8" />
+          <stop offset="100%" stop-color="#7ce4f7" />
+        </linearGradient>
+        <linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f8e8c8" />
+          <stop offset="45%" stop-color="#ecd09b" />
+          <stop offset="100%" stop-color="#d7ad6a" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="470" fill="url(#skyGrad)" />
+      <g fill="#ffffff" opacity="0.93">
+        <circle cx="135" cy="145" r="88" /><circle cx="225" cy="160" r="72" /><circle cx="65" cy="180" r="68" />
+        <circle cx="485" cy="340" r="55" /><circle cx="545" cy="348" r="46" />
+        <circle cx="915" cy="340" r="54" /><circle cx="972" cy="348" r="45" />
+        <circle cx="1310" cy="150" r="95" /><circle cx="1218" cy="175" r="74" /><circle cx="1392" cy="185" r="76" />
+      </g>
+      <g fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.9">
+        <path d="M322 146 Q330 138 336 146 Q342 138 350 146" />
+        <path d="M1115 170 Q1122 163 1128 170 Q1134 163 1141 170" />
+      </g>
+      <path d="M0 445 Q175 335 375 435 L520 445 L0 445 Z" fill="#64a4d8" opacity="0.72" />
+      <path d="M1440 445 Q1255 325 1035 435 L890 445 L1440 445 Z" fill="#64a4d8" opacity="0.72" />
+      <path d="M0 450 Q145 372 315 450 Z" fill="#3a7ca5" />
+      <path d="M1440 450 Q1275 368 1105 450 Z" fill="#3a7ca5" />
+      <rect y="445" width="1440" height="190" fill="url(#seaGrad)" />
+      <path d="M0 535 Q225 562 252 612 Q278 672 720 672 Q1162 672 1188 612 Q1215 562 1440 535 L1440 810 L0 810 Z" fill="url(#sandGrad)" />
+      <path d="M0 535 Q225 562 252 612 Q278 672 720 672 Q1162 672 1188 612 Q1215 562 1440 535" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.9" />
+      <g fill="#458225">
+        <circle cx="28" cy="542" r="66" /><circle cx="96" cy="562" r="54" />
+        <circle cx="1412" cy="542" r="66" /><circle cx="1344" cy="562" r="54" />
+      </g>
+      <g fill="#6bb33d">
+        <circle cx="20" cy="566" r="50" /><circle cx="88" cy="582" r="44" />
+        <circle cx="1420" cy="566" r="50" /><circle cx="1352" cy="582" r="44" />
+      </g>
+      <g>
+        <path d="M-12 558 Q64 410 115 265 L133 270 Q86 418 16 565 Z" fill="#89542e" />
+        <g fill="#4f942d">
+          <path d="M122 268 Q45 225 -15 275 Q52 252 122 268 Z" />
+          <path d="M122 268 Q55 185 5 205 Q68 212 122 268 Z" />
+          <path d="M122 268 Q115 170 65 160 Q105 198 122 268 Z" />
+          <path d="M122 268 Q185 175 235 205 Q172 208 122 268 Z" />
+          <path d="M122 268 Q205 225 255 275 Q185 248 122 268 Z" />
+        </g>
+      </g>
+      <g>
+        <path d="M1452 558 Q1376 410 1325 265 L1307 270 Q1354 418 1424 565 Z" fill="#89542e" />
+        <g fill="#4f942d">
+          <path d="M1318 268 Q1395 225 1455 275 Q1388 252 1318 268 Z" />
+          <path d="M1318 268 Q1385 185 1435 205 Q1372 212 1318 268 Z" />
+          <path d="M1318 268 Q1325 170 1375 160 Q1335 198 1318 268 Z" />
+          <path d="M1318 268 Q1255 175 1205 205 Q1268 208 1318 268 Z" />
+          <path d="M1318 268 Q1235 225 1185 275 Q1255 248 1318 268 Z" />
+        </g>
+      </g>
+    </svg>
+
+    <main class="landing-wrapper">
+      <!-- Logo PG77 SLOT -->
+      <svg class="logo-emblem" viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PG77 SLOT">
+        <defs>
+          <linearGradient id="goldFrame" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff394" /><stop offset="45%" stop-color="#facc15" /><stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+          <linearGradient id="redRibbon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" /><stop offset="50%" stop-color="#b91c1c" /><stop offset="100%" stop-color="#7f1d1d" />
+          </linearGradient>
+          <linearGradient id="silverText" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" /><stop offset="52%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#94a3b8" />
+          </linearGradient>
+          <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+        </defs>
+        <g transform="translate(248, 12)">
+          <path d="M12 68 L4 24 L38 44 L64 12 L90 44 L124 24 L116 68 Z" fill="url(#goldFrame)" stroke="#5c2800" stroke-width="4" stroke-linejoin="round" />
+          <circle cx="4" cy="20" r="6" fill="#fef08a" stroke="#5c2800" stroke-width="2.5" />
+          <circle cx="64" cy="8" r="7" fill="#fef08a" stroke="#5c2800" stroke-width="2.5" />
+          <circle cx="124" cy="20" r="6" fill="#fef08a" stroke="#5c2800" stroke-width="2.5" />
+          <circle cx="64" cy="46" r="7" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" />
+        </g>
+        <path d="M88 86 L495 86 Q530 86 525 125 L498 205 Q488 228 455 228 L125 228 Q92 228 82 205 L62 125 Q56 86 88 86 Z"
+              fill="url(#redRibbon)" stroke="url(#goldFrame)" stroke-width="11" stroke-linejoin="round" />
+        <g transform="translate(495, 102)">
+          <rect x="0" y="6" width="66" height="94" rx="14" fill="url(#goldFrame)" stroke="#451a03" stroke-width="4" />
+          <rect x="10" y="16" width="46" height="74" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+          <line x1="10" y1="53" x2="56" y2="53" stroke="#cbd5e1" stroke-width="2" />
+          <text x="33" y="45" text-anchor="middle" font-size="26" font-weight="900" fill="#dc2626">7</text>
+          <circle cx="27" cy="74" r="6" fill="#dc2626" /><circle cx="39" cy="76" r="6" fill="#b91c1c" />
+          <path d="M66 64 L84 64 L84 26" fill="none" stroke="url(#goldFrame)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="84" cy="20" r="13" fill="#ef4444" stroke="#7f1d1d" stroke-width="3.5" />
+        </g>
+        <g fill="url(#goldFrame)" stroke="#78350f" stroke-width="2.5">
+          <ellipse cx="76" cy="122" rx="18" ry="12" transform="rotate(-22 76 122)" />
+          <ellipse cx="64" cy="165" rx="22" ry="14" transform="rotate(15 64 165)" />
+          <ellipse cx="95" cy="208" rx="20" ry="12" transform="rotate(-12 95 208)" />
+          <ellipse cx="478" cy="212" rx="22" ry="13" transform="rotate(14 478 212)" />
+        </g>
+        <text x="285" y="176" text-anchor="middle" font-size="108" font-weight="900" font-style="italic"
+              stroke="#3b1200" stroke-width="14" paint-order="stroke" letter-spacing="-3">
+          <tspan fill="url(#silverText)">PG</tspan><tspan fill="url(#goldText)">77</tspan>
+        </text>
+        <g transform="translate(152, 188)">
+          <path d="M12 4 L256 4 L272 28 L256 52 L12 52 L-4 28 Z" fill="url(#redRibbon)" stroke="url(#goldFrame)" stroke-width="5" />
+          <text x="134" y="40" text-anchor="middle" font-size="38" font-weight="900" font-style="italic"
+                fill="url(#goldText)" stroke="#3b1200" stroke-width="7" paint-order="stroke" letter-spacing="3">SLOT</text>
+        </g>
+      </svg>
+
+      <div class="action-buttons">
+        <button type="button" class="btn-tropical" id="openLoginBtn">MASUK</button>
+        <button type="button" class="btn-tropical" id="openRegisterBtn">DAFTAR</button>
+      </div>
+
+      <div class="cs-footer" id="csHelpBtn" role="button" tabindex="0">
+        <span class="cs-badge"><i class="fa-solid fa-headset"></i></span>
+        <span>HUBUNGI CS JIKA LUPA USER &amp; KATA SANDI</span>
+      </div>
+    </main>
+  </section>
+
+  <!-- Modal MASUK -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2 class="auth-title">MASUK AKUN</h2>
+        <button type="button" class="btn-close" data-close="loginModal">&times;</button>
+      </div>
+      <div class="error-msg" id="loginError"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Nama Pengguna</label>
+          <input type="text" id="loginUsername" class="auth-input" placeholder="Contoh: Budi Santoso" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Kata Sandi</label>
+          <input type="password" id="loginPassword" class="auth-input" placeholder="Masukkan kata sandi" required />
+        </div>
+        <button type="submit" class="btn-submit">MASUK KE LOBBY</button>
+      </form>
+      <p class="switch-hint">Belum punya akun? <button type="button" id="switchToRegister">Daftar Sekarang</button></p>
+    </div>
+  </div>
+
+  <!-- Modal DAFTAR -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2 class="auth-title">DAFTAR AKUN BARU</h2>
+        <button type="button" class="btn-close" data-close="registerModal">&times;</button>
+      </div>
+      <div class="error-msg" id="registerError"></div>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="regUsername">Nama Pengguna</label>
+          <input type="text" id="regUsername" class="auth-input" placeholder="Masukkan nama pengguna" minlength="3" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Kata Sandi</label>
+          <input type="password" id="regPassword" class="auth-input" placeholder="Minimal 4 karakter" minlength="4" required />
+        </div>
+        <button type="submit" class="btn-submit">DAFTAR &amp; MASUK</button>
+      </form>
+      <p class="switch-hint">Sudah punya akun? <button type="button" id="switchToLogin">Masuk di sini</button></p>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       VIEW 2: HALAMAN LOBBY UTAMA
+       ======================================================================= -->
+  <section id="lobbyView" class="page-view">
+    <svg class="beach-backdrop" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1976d2" /><stop offset="55%" stop-color="#64c5f6" /><stop offset="100%" stop-color="#d7f3fe" />
+        </linearGradient>
+        <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0284c7" /><stop offset="60%" stop-color="#0ea5e9" /><stop offset="100%" stop-color="#67e8f9" />
+        </linearGradient>
+        <linearGradient id="sand2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#faeccd" /><stop offset="100%" stop-color="#d8af6c" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="510" fill="url(#sky2)" />
+      <path d="M1060 470 Q1240 310 1440 380 L1440 470 Z" fill="#15803d" opacity="0.85" />
+      <rect y="465" width="1440" height="175" fill="url(#sea2)" />
+      <path d="M0 580 Q680 650 1440 620 L1440 810 L0 810 Z" fill="url(#sand2)" />
+      <path d="M0 580 Q680 650 1440 620" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.88" />
+      <g transform="translate(-20, 140)">
+        <polygon points="90,10 -10,95 190,95" fill="#d97706" stroke="#78350f" stroke-width="3" />
+        <rect x="30" y="95" width="12" height="150" fill="#78350f" />
+        <rect x="130" y="95" width="12" height="150" fill="#78350f" />
+      </g>
+      <g fill="#4d9a2a">
+        <path d="M180 120 Q80 60 10 125 Q95 95 180 120 Z" />
+        <path d="M180 120 Q260 55 340 95 Q250 95 180 120 Z" />
+        <path d="M180 120 Q280 115 350 175 Q260 135 180 120 Z" />
+      </g>
+    </svg>
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-left-capsules">
+        <div class="profile-capsule">
+          <div class="avatar-circle"><i class="fa-solid fa-user"></i></div>
+          <div class="profile-text">
+            <span class="profile-name" id="displayUserName">Budi Santoso</span>
+            <span class="profile-id">ID: <span id="displayUserId">12345678</span></span>
+          </div>
+        </div>
+
+        <div class="balance-capsule">
+          <span class="coin-badge">$</span>
+          <span class="balance-value" id="coinBalance">Rp 1.250.000</span>
+          <button type="button" class="btn-plus-green" id="quickClaimBtn" title="Tambah Koin Virtual">+</button>
+        </div>
+      </div>
+
+      <nav class="top-right-icons" aria-label="Menu Atas">
+        <button type="button" class="top-icon-btn" data-toast="Inbox: 1 pesan bonus koin baru">
+          <span class="notif-dot">1</span>
+          <span class="icon-box ic-inbox"><i class="fa-solid fa-envelope"></i></span>
+          <span>Inbox</span>
+        </button>
+        <button type="button" class="top-icon-btn" data-toast="Event Harian Tropis sedang berlangsung">
+          <span class="notif-dot">1</span>
+          <span class="icon-box ic-event"><i class="fa-solid fa-calendar-check"></i></span>
+          <span>Event</span>
+        </button>
+        <button type="button" class="top-icon-btn" id="giftClaimBtn">
+          <span class="icon-box ic-hadiah"><i class="fa-solid fa-gift"></i></span>
+          <span>Hadiah</span>
+        </button>
+        <button type="button" class="top-icon-btn" id="openTransactionsBtn" title="Lihat Semua Riwayat Transaksi">
+          <span class="icon-box ic-transaksi"><i class="fa-solid fa-receipt"></i></span>
+          <span>Transaksi</span>
+        </button>
+        <button type="button" class="top-icon-btn" id="logoutBtn" title="Keluar Akun">
+          <span class="icon-box ic-keluar"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Keluar</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- CATEGORY TABS -->
+    <nav class="category-bar" id="catTabs" aria-label="Kategori Game">
+      <button type="button" class="cat-pill active" data-cat="populer"><i class="fa-solid fa-fire"></i> Populer</button>
+      <button type="button" class="cat-pill" data-cat="new"><i class="fa-solid fa-star" style="color:#fde047;"></i> New</button>
+      <button type="button" class="cat-pill" data-cat="favorit"><i class="fa-solid fa-heart" style="color:#f472b6;"></i> Favorit</button>
+      <button type="button" class="cat-pill" data-cat="kasino"><i class="fa-solid fa-clover" style="color:#fde047;"></i> Kasino</button>
+      <button type="button" class="cat-pill" data-cat="slots"><i class="fa-solid fa-7" style="color:#fde047;"></i> Slots</button>
+      <button type="button" class="cat-pill" data-cat="bandar"><i class="fa-solid fa-cards"></i> Bandar &amp; Poker</button>
+    </nav>
+
+    <!-- MAIN STAGE: KARAKTER KIRI + GRID 5x2 KANAN -->
+    <main class="main-stage">
+      <div class="beach-character">
+        <svg viewBox="0 0 240 360" width="235" height="345" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 245 L185 315 L175 332 L5 262 Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+          <rect x="35" y="280" width="12" height="75" fill="#92400e" />
+          <rect x="145" y="310" width="12" height="45" fill="#92400e" />
+          <path d="M68 88 Q35 165 48 265 Q80 270 105 220 L132 108 Z" fill="#3b1d14" />
+          <path d="M80 140 Q105 135 124 148 L118 215 L74 215 Z" fill="#fed7aa" />
+          <ellipse cx="102" cy="164" rx="24" ry="13" fill="#dc2626" />
+          <path d="M68 212 L134 212 L155 278 L58 278 Z" fill="#dc2626" />
+          <path d="M122 252 Q165 258 176 345 L146 345 Q134 282 100 278 Z" fill="#fed7aa" />
+          <circle cx="98" cy="100" r="30" fill="#ffedd5" />
+          <path d="M68 95 Q78 62 110 65 Q130 70 128 100 Q118 78 98 80 Q78 82 68 95 Z" fill="#3b1d14" />
+          <circle cx="74" cy="76" r="11" fill="#f43f5e" />
+          <circle cx="88" cy="100" r="2.8" fill="#1e293b" />
+          <circle cx="108" cy="100" r="2.8" fill="#1e293b" />
+          <path d="M92 114 Q98 120 104 114" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" />
+          <rect x="142" y="92" width="26" height="40" rx="5" fill="#fbbf24" stroke="#ffffff" stroke-width="2" />
+          <polygon points="155,75 138,88 172,88" fill="#ec4899" />
+          <circle cx="44" cy="328" r="22" fill="#e11d48" />
+          <circle cx="44" cy="328" r="7" fill="#fde047" />
+        </svg>
+      </div>
+
+      <section class="catalog-grid" id="gamesGrid" aria-label="Katalog Permainan"></section>
+    </main>
+
+    <!-- BOTTOM DOCK -->
+    <footer class="bottom-dock">
+      <div class="dock-blue-pill">
+        <div class="dock-left-group">
+          <button type="button" class="btn-live-chat" data-toast="Live Chat Customer Service aktif 24 jam">
+            <i class="fa-solid fa-comment-dots"></i> Live Chat
+          </button>
+          <button type="button" class="btn-promosi" id="promoBtn">
+            <i class="fa-solid fa-gift"></i> Promosi
+          </button>
+        </div>
+
+        <div class="dock-center-nav">
+          <button type="button" class="dock-nav-item active" data-cat-jump="populer">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+          </button>
+          <button type="button" class="dock-nav-item" id="depositBtn">
+            <i class="fa-solid fa-coins"></i>
+            <span>Deposit</span>
+          </button>
+          <button type="button" class="dock-nav-item" id="withdrawBtn">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Withdraw</span>
+          </button>
+          <button type="button" class="dock-nav-item" id="profilBtn">
+            <i class="fa-solid fa-user"></i>
+            <span>Profil</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-mulai-game" id="mulaiGameBtn">
+        <i class="fa-solid fa-play"></i>
+        <span class="mulai-text-stack"><span>MULAI</span><span>GAME</span></span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- =======================================================================
+       MODAL RIWAYAT SEMUA TRANSAKSI (TRANSAKSI ALL)
+       ======================================================================= -->
+  <div class="modal-overlay" id="transactionsModal">
+    <div class="tx-modal-card">
+      <div class="auth-header">
+        <h2 class="auth-title"><i class="fa-solid fa-receipt"></i> RIWAYAT TRANSAKSI (ALL)</h2>
+        <button type="button" class="btn-close" data-close="transactionsModal">&times;</button>
+      </div>
+
+      <div class="tx-summary-row">
+        <div class="tx-stat-box">
+          <div class="tx-stat-label">Saldo Aktif</div>
+          <div class="tx-stat-val" id="txStatBalance" style="color:#fde047;">Rp 1.250.000</div>
+        </div>
+        <div class="tx-stat-box">
+          <div class="tx-stat-label">Total Masuk</div>
+          <div class="tx-stat-val" id="txStatIn" style="color:#4ade80;">+Rp 0</div>
+        </div>
+        <div class="tx-stat-box">
+          <div class="tx-stat-label">Total Keluar</div>
+          <div class="tx-stat-val" id="txStatOut" style="color:#f87171;">-Rp 0</div>
+        </div>
+      </div>
+
+      <div class="tx-filter-tabs" id="txFilterTabs">
+        <button type="button" class="tx-tab active" data-tx-filter="all">Semua (ALL)</button>
+        <button type="button" class="tx-tab" data-tx-filter="deposit">Deposit</button>
+        <button type="button" class="tx-tab" data-tx-filter="withdraw">Withdraw</button>
+        <button type="button" class="tx-tab" data-tx-filter="bonus">Bonus &amp; Hadiah</button>
+        <button type="button" class="tx-tab" data-tx-filter="game">Sesi Game</button>
+      </div>
+
+      <div class="tx-list-container" id="txListContainer"></div>
+
+      <div class="tx-footer-actions">
+        <button type="button" class="btn-tx-secondary" id="resetBalanceFromTxBtn">
+          <i class="fa-solid fa-rotate-left"></i> Reset Saldo Rp 1.250.000
+        </button>
+        <button type="button" class="btn-tx-secondary" id="clearTxHistoryBtn" style="border-color:rgba(248,113,113,0.45); color:#fecaca;">
+          <i class="fa-solid fa-trash"></i> Bersihkan Riwayat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <!-- 1. Muat SDK Supabase & supabase-client.js terlebih dahulu -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-client.js"></script>
+
+  <!-- 2. Muat modul sinkronisasi saldo real-time -->
+  <script src="./balance-sync.js"></script>
+
+  <!-- 3. Skrip utama Lobby (mendefinisikan startSession & recordTransaction) -->
+  <script>
+    const loginView = document.getElementById('loginView');
+    const lobbyView = document.getElementById('lobbyView');
+
+    function showPage(viewName) {
+      if (viewName === 'lobby') {
+        loginView.classList.remove('active-view');
+        lobbyView.classList.add('active-view');
+        syncUserHeader();
+        renderGames();
+      } else {
+        lobbyView.classList.remove('active-view');
+        loginView.classList.add('active-view');
+      }
+    }
+
+    const TX_STORAGE_KEY = 'pg77_all_transactions';
+    let activeTxFilter = 'all';
+
+    function getTransactions() {
+      try {
+        return JSON.parse(localStorage.getItem(TX_STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTransactions(list) {
+      localStorage.setItem(TX_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) +
+        ' • ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function recordTransaction({ type, direction, title, amount, note }) {
+      const list = getTransactions();
+      const user = localStorage.getItem('upbet200_active_user') || 'Budi Santoso';
+      const entry = {
+        id: 'TRX-' + Date.now().toString().slice(-6) + Math.floor(10 + Math.random() * 89),
+        user,
+        type,
+        direction,
+        title,
+        amount: Math.max(0, Number(amount || 0)),
+        note: note || 'Berhasil',
+        timestamp: Date.now()
+      };
+      list.unshift(entry);
+      saveTransactions(list);
+      if (document.getElementById('transactionsModal').classList.contains('active')) {
+        renderTransactions();
+      }
+      return entry;
+    }
+
+    function ensureInitialTransactions() {
+      if (getTransactions().length === 0) {
+        saveTransactions([
+          {
+            id: 'TRX-100001',
+            user: localStorage.getItem('upbet200_active_user') || 'Budi Santoso',
+            type: 'deposit',
+            direction: 'in',
+            title: 'Saldo Awal Akun Baru',
+            amount: 1250000,
+            note: 'Berhasil',
+            timestamp: Date.now() - 3600000
+          }
+        ]);
+      }
+    }
+
+    function renderTransactions() {
+      const listContainer = document.getElementById('txListContainer');
+      const allTx = getTransactions();
+
+      let totalIn = 0;
+      let totalOut = 0;
+      allTx.forEach(t => {
+        if (t.direction === 'in') totalIn += t.amount;
+        if (t.direction === 'out') totalOut += t.amount;
+      });
+
+      document.getElementById('txStatBalance').textContent = formatRupiah(getBalance());
+      document.getElementById('txStatIn').textContent = '+' + formatRupiah(totalIn);
+      document.getElementById('txStatOut').textContent = '-' + formatRupiah(totalOut);
+
+      const filtered = activeTxFilter === 'all'
+        ? allTx
+        : allTx.filter(t => t.type === activeTxFilter);
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div style="text-align:center; padding:34px 12px; color:#94a3b8; font-size:13px;">
+            <i class="fa-solid fa-folder-open" style="font-size:26px; margin-bottom:8px; display:block; color:#64748b;"></i>
+            Belum ada riwayat transaksi pada kategori ini.
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(tx => {
+        const iconClass = tx.direction === 'in'
+          ? 'tx-icon-in'
+          : tx.direction === 'out'
+            ? 'tx-icon-out'
+            : 'tx-icon-game';
+        const iconGlyph = tx.type === 'deposit'
+          ? 'fa-arrow-down'
+          : tx.type === 'withdraw'
+            ? 'fa-arrow-up'
+            : tx.type === 'bonus'
+              ? 'fa-gift'
+              : 'fa-gamepad';
+        const amountClass = tx.direction === 'in'
+          ? 'plus'
+          : tx.direction === 'out'
+            ? 'minus'
+            : 'neutral';
+        const amountPrefix = tx.direction === 'in' ? '+' : tx.direction === 'out' ? '-' : '';
+        const amountDisplay = tx.amount > 0 ? `${amountPrefix}${formatRupiah(tx.amount)}` : 'Masuk Game';
+
+        return `
+          <div class="tx-item">
+            <div class="tx-item-left">
+              <div class="tx-type-icon ${iconClass}">
+                <i class="fa-solid ${iconGlyph}"></i>
+              </div>
+              <div class="tx-info">
+                <div class="tx-title">${tx.title}</div>
+                <div class="tx-meta">${tx.id} • ${formatDateTime(tx.timestamp)}</div>
+              </div>
+            </div>
+            <div class="tx-item-right">
+              <div class="tx-amount ${amountClass}">${amountDisplay}</div>
+              <span class="tx-status-badge">${tx.note}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const loginModal = document.getElementById('loginModal');
+    const registerModal = document.getElementById('registerModal');
+    const transactionsModal = document.getElementById('transactionsModal');
+
+    document.getElementById('openLoginBtn').addEventListener('click', () => {
+      document.getElementById('loginError').style.display = 'none';
+      loginModal.classList.add('active');
+    });
+
+    document.getElementById('openRegisterBtn').addEventListener('click', () => {
+      document.getElementById('registerError').style.display = 'none';
+      registerModal.classList.add('active');
+    });
+
+    document.getElementById('switchToRegister').addEventListener('click', () => {
+      loginModal.classList.remove('active');
+      registerModal.classList.add('active');
+    });
+
+    document.getElementById('switchToLogin').addEventListener('click', () => {
+      registerModal.classList.remove('active');
+      loginModal.classList.add('active');
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-close');
+        document.getElementById(targetId).classList.remove('active');
+      });
+    });
+
+    [loginModal, registerModal, transactionsModal].forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+        }
+      });
+    });
+
+    document.getElementById('csHelpBtn').addEventListener('click', () => {
+      alert('Silakan hubungi CS melalui Admin Panel (admin.html) untuk reset akun atau kata sandi.');
+    });
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('upbet200_users') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function startSession(username, userData) {
+      localStorage.setItem('upbet200_active_user', username);
+      localStorage.setItem('upbet200_active_id', userData.id || '12345678');
+      setBalance(userData.balance);
+      loginModal.classList.remove('active');
+      registerModal.classList.remove('active');
+      showPage('lobby');
+    }
+
+    // Ekspor eksplisit ke window agar aman diakses dari modul/skrip lain
+    window.startSession = startSession;
+    window.recordTransaction = recordTransaction;
+
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const users = getUsers();
+
+      if (users[username]) {
+        const err = document.getElementById('registerError');
+        err.textContent = 'Nama pengguna sudah terdaftar.';
+        err.style.display = 'block';
+        return;
+      }
+
+      const userId = String(Math.floor(10000000 + Math.random() * 90000000));
+      users[username] = { username, password, id: userId, balance: 1250000 };
+      localStorage.setItem('upbet200_users', JSON.stringify(users));
+      recordTransaction({
+        type: 'deposit',
+        direction: 'in',
+        title: `Pendaftaran Akun (${username})`,
+        amount: 1250000,
+        note: 'Saldo Awal'
+      });
+      startSession(username, users[username]);
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const users = getUsers();
+
+      if (!users[username]) {
+        const defaultBal = getBalance();
+        users[username] = { username, password, id: '12345678', balance: defaultBal };
+        localStorage.setItem('upbet200_users', JSON.stringify(users));
+        startSession(username, users[username]);
+        return;
+      }
+
+      if (users[username].password && users[username].password !== password) {
+        const err = document.getElementById('loginError');
+        err.textContent = 'Kata sandi salah!';
+        err.style.display = 'block';
+        return;
+      }
+
+      startSession(username, users[username]);
+    });
+
+    const catalogData = {
+      slot: [
+        { name: 'PG Soft', games: [
+          { id: 3, title: 'Mahjong Ways 2', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/Mahjong%20Ways%204_KmsXSVhwU.png?updatedAt=1795354509900', url: 'Mentenance' },
+          { id: 104, title: 'Wild Bounty Showdown', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/wild-bounty-showdown(1).webp?updatedAt=1794978067793', url: './Wild Bounty Showdown/dist/index.html' },
+          { id: 105, title: 'Lucky Neko', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/lucky-neko(1).webp?updatedAt=1794978065491', url: 'Mentenance' }
+        ]},
+        { name: 'Pragmatic Play', games: [
+          { id: 2, title: 'Gates Of Olympus 2500', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/gates-of-zeus-2500.png?updatedAt=1794641945114', url: 'Mentenance' },
+          { id: 106, title: 'Aztec Gems', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/Aztec-Gems(1)_euGeFHrMq.webp', url: 'Aztec-Gems.html' },
+          { id: 107, title: 'Mahjong Wins 3 Black Scatter', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/mahjong-wins-3_f8BouQj9PM.webp?updatedAt=1795414977665', url: 'Mentenance' },
+          { id: 5, title: 'Gates Of Gatot Kaca 1000', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/vs20gatotx.jpg_v=611241030?updatedAt=1796363249400', url: './Gates of Gatot Kaca 1000/dist/' },
+          { id: 202, title: 'Sweet Bonanza 1000', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/sweet-bonanza-1000(1)_JMq56K99NQ.webp?updatedAt=1795414977064', url: 'Mentenance' },
+          { id: 203, title: 'Starlight Princess 1000', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/starlight-princess-1000.webp', url: 'Mentenance' }
+        ]},
+        { name: '5STAR', games: [
+          { id: 501, title: 'Tarzan Games', badge: 'NEW', tag: 'new', img: 'https://ik.imagekit.io/gjytmmsqq/vs20gatotx.jpg_v=611241030?updatedAt=1796363249400', url: 'Mentenance' }
+        ]}
+      ]
+    };
+
+    const allGames = catalogData.slot.flatMap(p => p.games.map(g => ({ ...g, provider: p.name })));
+    let activeCategory = 'populer';
+    let selectedGame = allGames[0];
+    const favorites = new Set([3, 2, 202]);
+
+    const gamesGrid = document.getElementById('gamesGrid');
+    const coinBalanceEl = document.getElementById('coinBalance');
+    const toastBox = document.getElementById('toastBox');
+
+    function showToast(text) {
+      toastBox.textContent = text;
+      toastBox.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toastBox.style.display = 'none'; }, 2400);
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Math.max(0, Number(num || 0)).toLocaleString('id-ID');
+    }
+
+    function getBalance() {
+      if (window.GameSync && typeof window.GameSync.getBalance === 'function') {
+        return window.GameSync.getBalance();
+      }
+      const raw = localStorage.getItem('virtual_coin_balance');
+      return raw !== null ? parseInt(raw, 10) : 1250000;
+    }
+
+    function setBalance(amount) {
+      const safeVal = Math.max(0, parseInt(amount, 10) || 0);
+      localStorage.setItem('virtual_coin_balance', String(safeVal));
+      if (window.GameSync && typeof window.GameSync.setExactBalance === 'function') {
+        window.GameSync.setExactBalance(safeVal);
+      }
+      coinBalanceEl.textContent = formatRupiah(safeVal);
+    }
+
+    function syncUserHeader() {
+      const userName = localStorage.getItem('upbet200_active_user') || 'Budi Santoso';
+      const userId = localStorage.getItem('upbet200_active_id') || '12345678';
+      document.getElementById('displayUserName').textContent = userName;
+      document.getElementById('displayUserId').textContent = userId;
+      coinBalanceEl.textContent = formatRupiah(getBalance());
+    }
+
+    function renderGames() {
+      const filtered = allGames.filter(g => {
+        if (activeCategory === 'populer' || activeCategory === 'slots') return true;
+        if (activeCategory === 'new') return g.tag === 'new';
+        if (activeCategory === 'favorit') return favorites.has(g.id);
+        if (activeCategory === 'kasino') return g.provider === 'Pragmatic Play';
+        if (activeCategory === 'bandar') return g.title.toLowerCase().includes('mahjong');
+        return true;
+      });
+
+      gamesGrid.innerHTML = '';
+      filtered.forEach(game => {
+        const card = document.createElement('div');
+        card.className = `game-card ${selectedGame && selectedGame.id === game.id ? 'selected' : ''}`;
+        card.innerHTML = `
+          ${game.badge ? `<span class="card-ribbon-top">${game.badge}</span>` : ''}
+          <img src="${game.img}" alt="${game.title}" loading="lazy" />
+          <div class="card-caption-overlay">
+            <div class="card-game-title">${game.title}</div>
+            <div class="card-game-prov">${game.provider}</div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          selectedGame = game;
+          renderGames();
+        });
+
+        card.addEventListener('dblclick', () => {
+          launchGame(game);
+        });
+
+        gamesGrid.appendChild(card);
+      });
+    }
+
+    function launchGame(game) {
+      if (!game) return;
+      recordTransaction({
+        type: 'game',
+        direction: 'neutral',
+        title: `Bermain ${game.title} (${game.provider})`,
+        amount: getBalance(),
+        note: 'Saldo Sesi'
+      });
+      if (game.url) {
+        window.location.href = game.url;
+      } else {
+        showToast(`Membuka simulasi ${game.title}...`);
+      }
+    }
+
+    document.getElementById('catTabs').addEventListener('click', (e) => {
+      const pill = e.target.closest('.cat-pill');
+      if (!pill) return;
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeCategory = pill.dataset.cat;
+      renderGames();
+    });
+
+    document.getElementById('mulaiGameBtn').addEventListener('click', () => {
+      launchGame(selectedGame);
+    });
+
+    document.getElementById('quickClaimBtn').addEventListener('click', () => {
+      const add = 250000;
+      setBalance(getBalance() + add);
+      recordTransaction({
+        type: 'deposit',
+        direction: 'in',
+        title: 'Top Up Cepat Koin Virtual (+)',
+        amount: add,
+        note: 'Berhasil'
+      });
+      showToast('+Rp 250.000 Koin Virtual ditambahkan!');
+    });
+
+    document.getElementById('giftClaimBtn').addEventListener('click', () => {
+      const add = 100000;
+      setBalance(getBalance() + add);
+      recordTransaction({
+        type: 'bonus',
+        direction: 'in',
+        title: 'Klaim Hadiah Harian',
+        amount: add,
+        note: 'Diklaim'
+      });
+      showToast('Hadiah Harian +Rp 100.000 diklaim!');
+    });
+
+    document.getElementById('promoBtn').addEventListener('click', () => {
+      const add = 500000;
+      setBalance(getBalance() + add);
+      recordTransaction({
+        type: 'bonus',
+        direction: 'in',
+        title: 'Klaim Bonus Promosi Spesial',
+        amount: add,
+        note: 'Diklaim'
+      });
+      showToast('Bonus Promosi +Rp 500.000 diklaim!');
+    });
+
+    document.getElementById('depositBtn').addEventListener('click', () => {
+      const add = 1000000;
+      setBalance(getBalance() + add);
+      recordTransaction({
+        type: 'deposit',
+        direction: 'in',
+        title: 'Deposit Koin Virtual',
+        amount: add,
+        note: 'Sukses'
+      });
+      showToast('Simulasi Deposit +Rp 1.000.000 berhasil!');
+    });
+
+    document.getElementById('withdrawBtn').addEventListener('click', () => {
+      const current = getBalance();
+      const wdAmount = 250000;
+      if (current < wdAmount) {
+        showToast('Saldo tidak mencukupi untuk simulasi withdraw Rp 250.000');
+        return;
+      }
+      setBalance(current - wdAmount);
+      recordTransaction({
+        type: 'withdraw',
+        direction: 'out',
+        title: 'Withdraw Koin Virtual',
+        amount: wdAmount,
+        note: 'Sukses'
+      });
+      showToast('Simulasi Withdraw -Rp 250.000 berhasil dicatat!');
+    });
+
+    document.getElementById('profilBtn').addEventListener('click', () => {
+      const u = localStorage.getItem('upbet200_active_user') || 'Budi Santoso';
+      const id = localStorage.getItem('upbet200_active_id') || '12345678';
+      showToast(`Profil: ${u} | ID: ${id}`);
+    });
+
+    document.getElementById('openTransactionsBtn').addEventListener('click', () => {
+      renderTransactions();
+      transactionsModal.classList.add('active');
+    });
+
+    document.getElementById('txFilterTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.tx-tab');
+      if (!tab) return;
+      document.querySelectorAll('.tx-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeTxFilter = tab.dataset.txFilter;
+      renderTransactions();
+    });
+
+    document.getElementById('resetBalanceFromTxBtn').addEventListener('click', () => {
+      setBalance(1250000);
+      recordTransaction({
+        type: 'deposit',
+        direction: 'in',
+        title: 'Reset Saldo Virtual Default',
+        amount: 1250000,
+        note: 'Reset'
+      });
+      showToast('Saldo direset ke Rp 1.250.000');
+    });
+
+    document.getElementById('clearTxHistoryBtn').addEventListener('click', () => {
+      if (confirm('Hapus semua riwayat transaksi dari penyimpanan lokal?')) {
+        saveTransactions([]);
+        renderTransactions();
+        showToast('Riwayat transaksi berhasil dibersihkan');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (confirm('Keluar dari akun dan kembali ke halaman Masuk & Daftar?')) {
+        localStorage.removeItem('upbet200_active_user');
+        showPage('login');
+      }
+    });
+
+    document.querySelectorAll('[data-toast]').forEach(el => {
+      el.addEventListener('click', () => showToast(el.dataset.toast));
+    });
+
+    window.addEventListener('balanceUpdated', syncUserHeader);
+    window.addEventListener('storage', syncUserHeader);
+    if ('BroadcastChannel' in window) {
+      const ch = new BroadcastChannel('upbet200_live_sync');
+      ch.onmessage = syncUserHeader;
+    }
+
+    if (localStorage.getItem('virtual_coin_balance') === null) {
+      setBalance(1250000);
+    }
+    ensureInitialTransactions();
+
+    if (localStorage.getItem('upbet200_active_user')) {
+      showPage('lobby');
+    } else {
+      showPage('login');
+    }
+  </script>
+
+  <!-- 4. Bungkus window.startSession & window.recordTransaction setelah keduanya didefinisikan -->
+  <script>
+    (function () {
+      'use strict';
+
+      const USERS_KEY = 'upbet200_users';
+      const ACTIVE_USER_KEY = 'upbet200_active_user';
+      const BALANCE_KEY = 'virtual_coin_balance';
+      const ADMIN_SYNC_CHANNEL = ('BroadcastChannel' in window)
+        ? new BroadcastChannel('upbet200_live_sync')
+        : null;
+
+      function readUsersSafe() {
+        try {
+          const raw = localStorage.getItem(USERS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writeUsersSafe(list) {
+        try {
+          localStorage.setItem(USERS_KEY, JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      function readBalanceSafe() {
+        if (window.GameSync && typeof window.GameSync.getBalance === 'function') {
+          const b = Number(window.GameSync.getBalance());
+          if (Number.isFinite(b) && b >= 0) return Math.floor(b);
+        }
+        const raw = Number(localStorage.getItem(BALANCE_KEY));
+        return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 1250000;
+      }
+
+      function getActiveUsernameSafe() {
+        const raw = localStorage.getItem(ACTIVE_USER_KEY);
+        if (!raw) return '';
+        const trimmed = String(raw).trim();
+        if (!trimmed) return '';
+        if (trimmed.startsWith('{') || trimmed.startsWith('"')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (typeof parsed === 'string') return parsed.trim();
+            if (parsed && typeof parsed === 'object') {
+              return String(parsed.username || parsed.user || parsed.name || '').trim();
+            }
+          } catch (_) {}
+        }
+        return trimmed.replace(/^"+|"+$/g, '');
+      }
+
+      function upsertLocalUser(username, opts = {}) {
+        const cleanName = String(username || '').trim();
+        if (!cleanName || cleanName.toLowerCase() === 'player') return null;
+
+        const users = readUsersSafe();
+        const idx = users.findIndex(
+          u => String(u.username || '').toLowerCase() === cleanName.toLowerCase()
+        );
+        const nowLabel = new Date().toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        const currentBal = typeof opts.balance === 'number' && Number.isFinite(opts.balance)
+          ? Math.max(0, Math.floor(opts.balance))
+          : readBalanceSafe();
+
+        if (idx === -1) {
+          const newUser = {
+            username: cleanName,
+            password: opts.password || '123456',
+            fullName: String(opts.fullName || cleanName).toUpperCase(),
+            phone: String(opts.phone || ''),
+            ip: opts.ip || '114.122.100.146',
+            lastActivity: nowLabel,
+            paymentAccount: opts.paymentAccount || `DANA - ${opts.phone || '-'} - ${String(opts.fullName || cleanName).toUpperCase()}`,
+            status: 'Active',
+            balance: currentBal,
+            winrateMode: 'normal',
+            winratePct: 96
+          };
+          users.push(newUser);
+          writeUsersSafe(users);
+          return newUser;
+        }
+
+        const existing = users[idx];
+        const updated = {
+          ...existing,
+          password: opts.password || existing.password || '123456',
+          fullName: opts.fullName ? String(opts.fullName).toUpperCase() : (existing.fullName || cleanName.toUpperCase()),
+          phone: opts.phone ?? existing.phone ?? '',
+          lastActivity: nowLabel,
+          paymentAccount: opts.paymentAccount || existing.paymentAccount || `DANA - ${existing.phone || '-'} - ${(existing.fullName || cleanName).toUpperCase()}`,
+          balance: typeof opts.balance === 'number' && Number.isFinite(opts.balance)
+            ? Math.max(0, Math.floor(opts.balance))
+            : Number(existing.balance ?? currentBal)
+        };
+        users[idx] = updated;
+        writeUsersSafe(users);
+        return updated;
+      }
+
+      async function pushUserToSupabase(userObj) {
+        const sb = window.UpbetSupabase;
+        if (!sb || !sb.isConfigured() || !userObj || !userObj.username) return;
+
+        const cleanName = String(userObj.username).trim();
+        const bal = Math.max(0, Math.floor(Number(userObj.balance || 0)));
+
+        try {
+          await sb.sbRpc('register_member_rpc', {
+            p_username: cleanName,
+            p_password_plain: userObj.password || '123456',
+            p_full_name: userObj.fullName || cleanName.toUpperCase(),
+            p_phone: userObj.phone || '',
+            p_payment_account: userObj.paymentAccount || '',
+            p_balance: bal
+          });
+
+          await sb.sbUpdate(
+            'profiles',
+            `username=eq.${encodeURIComponent(cleanName)}`,
+            {
+              balance: bal,
+              last_activity: userObj.lastActivity || new Date().toLocaleString('id-ID'),
+              full_name: userObj.fullName || cleanName.toUpperCase(),
+              payment_account: userObj.paymentAccount || ''
+            }
+          );
+        } catch (err) {
+          console.warn('Sinkronisasi user lobby ke Supabase gagal:', err);
+        }
+      }
+
+      function broadcastPlayerEvent(type, detail = {}) {
+        if (!ADMIN_SYNC_CHANNEL) return;
+        try {
+          ADMIN_SYNC_CHANNEL.postMessage({
+            source: 'player',
+            type,
+            detail,
+            timestamp: Date.now()
+          });
+        } catch (_) {}
+      }
+
+      function syncActiveUserNow(extraOpts = {}) {
+        const activeUser = extraOpts.username || getActiveUsernameSafe();
+        if (!activeUser) return;
+        const saved = upsertLocalUser(activeUser, extraOpts);
+        if (saved) {
+          pushUserToSupabase(saved);
+          broadcastPlayerEvent('player_synced', { username: saved.username, balance: saved.balance });
+        }
+      }
+
+      if (typeof window.startSession === 'function') {
+        const origStartSession = window.startSession;
+        window.startSession = function (username, userData) {
+          const res = origStartSession.apply(this, arguments);
+          const resolvedName = username || (typeof userData === 'string' ? userData : userData?.username) || getActiveUsernameSafe();
+          const extra = (userData && typeof userData === 'object') ? userData : {};
+          syncActiveUserNow({
+            username: resolvedName,
+            password: extra.password,
+            fullName: extra.fullName || extra.full_name,
+            phone: extra.phone,
+            paymentAccount: extra.paymentAccount || extra.payment_account,
+            balance: typeof extra.balance === 'number' ? extra.balance : readBalanceSafe()
+          });
+          return res;
+        };
+      }
+
+      if (typeof window.recordTransaction === 'function') {
+        const origRecordTransaction = window.recordTransaction;
+        window.recordTransaction = function (txData) {
+          const res = origRecordTransaction.apply(this, arguments);
+          const sb = window.UpbetSupabase;
+          const activeUser = getActiveUsernameSafe() || 'Player';
+          const amt = Math.max(0, Number(txData?.amount || 0));
+          const rawType = String(txData?.type || '').toLowerCase();
+          const txType = rawType.includes('withdraw') || rawType === 'wd' ? 'Withdraw' : 'Deposit';
+
+          if (amt > 0 && sb && sb.isConfigured()) {
+            sb.sbRpc('create_transaction_rpc', {
+              p_username: activeUser,
+              p_tx_type: txType,
+              p_amount: amt,
+              p_method: txData?.title || txData?.method || txType
+            })
+              .then(() => {
+                broadcastPlayerEvent(txType === 'Withdraw' ? 'new_withdraw' : 'new_deposit', {
+                  username: activeUser,
+                  amount: amt
+                });
+              })
+              .catch(() => {});
+          }
+          return res;
+        };
+      }
+
+      let lastObservedBalance = readBalanceSafe();
+      let lastObservedUser = getActiveUsernameSafe();
+
+      setInterval(() => {
+        const nowUser = getActiveUsernameSafe();
+        const nowBal = readBalanceSafe();
+        if (nowUser && (nowUser !== lastObservedUser || nowBal !== lastObservedBalance)) {
+          lastObservedUser = nowUser;
+          lastObservedBalance = nowBal;
+          syncActiveUserNow({ username: nowUser, balance: nowBal });
+        }
+      }, 1500);
+
+      window.addEventListener('balanceUpdated', () => {
+        const nowBal = readBalanceSafe();
+        lastObservedBalance = nowBal;
+        syncActiveUserNow({ balance: nowBal });
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const nowUser = getActiveUsernameSafe();
+        if (nowUser) {
+          syncActiveUserNow({ username: nowUser, balance: readBalanceSafe() });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

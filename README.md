@@ -1,11 +1,6 @@
-<div align="center">
+# PG77 Slot & Games Lobby (Android App)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-
-  <h1>Built with AI Studio</h2>
-
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+A fully featured Android application built with Kotlin and Jetpack Compose porting the PG77 Slot lobby and game simulations:
+- **Gates of Gatot Kaca 1000** (6x5 grid, Tumble mechanics, Multiplier Orbs up to 1000x, Free Spins, Buy Free Spin)
+- **Wild Bounty Showdown** (6 reels, 3.600 ways to win, gold-framed symbol wild transformations, tumble multiplier up to 1024x)
+- **Virtual Wallet & Profile** (Real-time virtual coin balance tracking, spin history, user settings)

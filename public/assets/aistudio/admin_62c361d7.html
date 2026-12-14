@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin UPBET200 - Control Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #e9ecef;
+      color: #212529;
+      font-size: 12.5px;
+      min-height: 100vh;
+    }
+
+    /* TOP MAROON BAR */
+    .top-nav {
+      background: linear-gradient(90deg, #5e1111 0%, #7d1717 55%, #5e1111 100%);
+      color: #ffffff;
+      height: 36px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #3c0808;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .top-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 13px;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .top-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .top-link {
+      color: #f8d7da;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .top-link:hover, .top-link.active {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .top-search {
+      width: 240px;
+      height: 22px;
+      border-radius: 3px;
+      border: 1px solid #495057;
+      background: #ffffff;
+      color: #212529;
+      padding: 0 8px;
+      font-size: 11px;
+      outline: none;
+    }
+
+    .top-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .pill-loc {
+      background: #f8f9fa;
+      color: #212529;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* MAIN WRAPPER */
+    .page-container {
+      padding: 10px 12px 24px;
+    }
+
+    /* 3 ANNOUNCEMENT CARDS */
+    .notice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .notice-card {
+      background: #ffffff;
+      border: 1px solid #ced4da;
+      border-left: 3px solid #f59f00;
+      border-radius: 3px;
+      padding: 8px 10px;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .notice-gear {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      color: #6c757d;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .notice-title {
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #212529;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .notice-title i { color: #f59f00; }
+
+    .notice-body {
+      font-size: 10.5px;
+      color: #495057;
+      line-height: 1.35;
+    }
+
+    .notice-link {
+      color: #0d6efd;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* INFO PANEL STRIP */
+    .info-strip {
+      background: #fff3cd;
+      border: 1px solid #ffe69c;
+      border-radius: 3px;
+      padding: 5px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .info-strip strong { color: #198754; }
+    .info-strip-right { color: #6c757d; font-size: 10.5px; }
+
+    /* WORKSPACE LAYOUT: SIDEBAR LEFT + CONTENT RIGHT */
+    .workspace {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+
+    /* LEFT SIDEBAR GROUPS */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-group {
+      background: #f8f9fa;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .side-group-header {
+      background: #e9ecef;
+      border-bottom: 1px solid #ced4da;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #212529;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .side-group-body {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side-btn {
+      width: 100%;
+      border: none;
+      border-radius: 2px;
+      padding: 5px 8px;
+      background: #6f1d1b;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .side-btn:hover { background: #8a2421; }
+    .side-btn.active {
+      background: #3d0d0c;
+      box-shadow: inset 0 0 0 1px #ffc107;
+    }
+
+    /* RIGHT MAIN PANEL */
+    .main-card {
+      background: #ffffff;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .main-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #dee2e6;
+      margin-bottom: 10px;
+    }
+
+    .main-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #212529;
+    }
+
+    .btn-add-user {
+      background: #198754;
+      color: #ffffff;
+      border: none;
+      border-radius: 3px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add-user:hover { background: #157347; }
+
+    /* FILTER TOOLBAR */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .ctrl-select, .ctrl-input {
+      height: 24px;
+      border: 1px solid #ced4da;
+      border-radius: 3px;
+      padding: 0 7px;
+      font-size: 11px;
+      background: #ffffff;
+      color: #212529;
+    }
+
+    .btn-sm {
+      height: 24px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-dark-sm { background: #343a40; color: #ffffff; }
+    .btn-primary-sm { background: #0d6efd; color: #ffffff; }
+    .btn-secondary-sm { background: #6c757d; color: #ffffff; }
+    .btn-success-sm { background: #198754; color: #ffffff; }
+    .btn-danger-sm { background: #dc3545; color: #ffffff; }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 11px;
+    }
+
+    .opt-left, .opt-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .opt-left label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* LIST USERS SUBPANEL */
+    .list-box {
+      border: 1px solid #ced4da;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .list-box-header {
+      background: #d1e7dd;
+      color: #0f5132;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #badbcc;
+    }
+
+    .list-box-hint {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #146c43;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    th {
+      background: #f8f9fa;
+      color: #212529;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid #dee2e6;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e9ecef;
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: #f8f9fa; }
+
+    .pass-line {
+      font-size: 10.5px;
+      color: #495057;
+      margin-bottom: 3px;
+    }
+
+    .rtp-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .rtp-gacor {
+      background: #d1e7dd;
+      color: #0f5132;
+      border-color: #a3cfbb;
+    }
+
+    .rtp-normal {
+      background: #cff4fc;
+      color: #055160;
+      border-color: #9eeaf9;
+    }
+
+    .rtp-low {
+      background: #f8d7da;
+      color: #842029;
+      border-color: #f1aeb5;
+    }
+
+    .status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .status-sel {
+      height: 22px;
+      border: 1px solid #ced4da;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 0 4px;
+      background: #ffffff;
+    }
+
+    .status-sel.active-st {
+      background: #198754;
+      color: #ffffff;
+      border-color: #198754;
+    }
+
+    .status-sel.suspend-st {
+      background: #dc3545;
+      color: #ffffff;
+      border-color: #dc3545;
+    }
+
+    .btn-update-row {
+      height: 22px;
+      padding: 0 7px;
+      border: none;
+      border-radius: 3px;
+      background: #212529;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .act-btn {
+      width: 21px;
+      height: 21px;
+      border: none;
+      border-radius: 2px;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .act-red { background: #dc3545; }
+    .act-purple { background: #6f42c1; }
+    .act-orange { background: #fd7e14; }
+    .act-amber { background: #d97706; }
+    .act-green { background: #198754; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid #adb5bd;
+      border-radius: 4px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #dee2e6;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .form-field { margin-bottom: 8px; }
+    .form-field label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+    .form-field input, .form-field select {
+      width: 100%;
+      height: 28px;
+      border: 1px solid #ced4da;
+      border-radius: 3px;
+      padding: 0 8px;
+      font-size: 11.5px;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: #212529;
+      color: #ffffff;
+      border-left: 4px solid #198754;
+      padding: 8px 14px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: none;
+      z-index: 80;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 900px) {
+      .notice-grid { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+      .top-search { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP MAROON HEADER -->
+  <header class="top-nav">
+    <div class="top-nav-left">
+      <span class="brand-title">Admin UPBET200</span>
+      <nav class="top-links">
+        <span class="top-link active" data-tab="users">Users</span>
+        <span class="top-link" data-tab="pasaran">Pasaran</span>
+        <span class="top-link" data-tab="deposit">Deposit</span>
+        <span class="top-link" data-tab="withdraw">Withdraw</span>
+        <a href="./index.html" class="top-link"><i class="fa-solid fa-up-right-from-square"></i> Lobby</a>
+        <span class="top-link" data-tab="analytics">Analytics</span>
+      </nav>
+      <input type="text" class="top-search" id="globalSearchInput" placeholder="Cari user, aktivitas game, atau event... ctrl+K" />
+    </div>
+
+    <div class="top-nav-right">
+      <span class="pill-loc"><i class="fa-solid fa-location-dot"></i> Medan, Sumatera Utara <i class="fa-solid fa-pen"></i></span>
+      <span><i class="fa-solid fa-user"></i> superadmin</span>
+      <span class="top-link" id="btnLogoutAdmin"><i class="fa-solid fa-right-from-bracket"></i> Logout</span>
+      <span id="liveClockText"><i class="fa-regular fa-clock"></i> Minggu, 13 Des 2026 14:27:37 (GMT+7)</span>
+    </div>
+  </header>
+
+  <div class="page-container">
+    <!-- 3 ANNOUNCEMENT BANNERS -->
+    <section class="notice-grid">
+      <div class="notice-card">
+        <i class="fa-solid fa-gear notice-gear" data-toast="Pengaturan pengumuman domain"></i>
+        <div class="notice-title"><i class="fa-solid fa-triangle-exclamation"></i> Penghapusan Domain Website</div>
+        <div class="notice-body">
+          Diharapkan domain-domain yang di Requestkan Hapus dari Skype atau dari Admin Panel untuk NS-nya dihapuskan juga.
+        </div>
+      </div>
+
+      <div class="notice-card">
+        <i class="fa-solid fa-gear notice-gear" data-toast="Pengaturan aktivasi domain"></i>
+        <div class="notice-title"><i class="fa-solid fa-triangle-exclamation"></i> Optimise Aktivasi Domain Mandiri</div>
+        <div class="notice-body">
+          Sekarang Anda Bisa Mengaktifkan Domain Langsung Melalui Menu List Domain Panel.<br />
+          <span class="notice-link" data-toast="Panduan aktivasi domain mandiri">Panduan Klik Disini</span>
+        </div>
+      </div>
+
+      <div class="notice-card">
+        <i class="fa-solid fa-gear notice-gear" data-toast="Pengaturan rate USDT"></i>
+        <div class="notice-title"><i class="fa-solid fa-triangle-exclamation"></i> Rate USDT Akuran UPBET200 Bulan Ini</div>
+        <div class="notice-body">
+          Akuran UPBET200 akan dihitung berdasarkan :<br />
+          Rate Tanggal : <strong>Hari Ini (Auto-Sync)</strong><br />
+          Sebesar : <strong>16,812 Per 1 USDT</strong> (sudah ditambah 1% dari Rate seharusnya)
+        </div>
+      </div>
+    </section>
+
+    <!-- INFO PANEL STRIP -->
+    <div class="info-strip">
+      <div>
+        <strong>Info Panel:</strong>
+        Total Member Terdaftar: <strong id="infoTotalUsers">0</strong> |
+        Total Saldo Member: <strong id="infoTotalBalance">IDR 0</strong> |
+        Transaksi Pending: <strong id="infoPendingTx">0</strong>
+      </div>
+      <div class="info-strip-right">
+        Lokasi: Medan, Sumatera Utara • UPBET200 v4.2
+      </div>
+    </div>
+
+    <!-- WORKSPACE: LEFT SIDEBAR + RIGHT MAIN PANEL -->
+    <div class="workspace">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="side-group">
+          <div class="side-group-header">
+            <span><i class="fa-solid fa-gear"></i> Service</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </div>
+          <div class="side-group-body">
+            <button type="button" class="side-btn active" data-side="users">All Users</button>
+            <button type="button" class="side-btn" data-side="deposit">Deposit</button>
+            <button type="button" class="side-btn" data-side="withdraw">Withdraw</button>
+            <button type="button" class="side-btn" data-side="rekening">Rekening</button>
+            <button type="button" class="side-btn" data-side="mutasi">Mutasi Bank</button>
+            <button type="button" class="side-btn" data-side="balance-bank">Balance Bank</button>
+          </div>
+        </div>
+
+        <div class="side-group">
+          <div class="side-group-header">
+            <span><i class="fa-solid fa-building-columns"></i> Bank &amp; Register</span>
+          </div>
+          <div class="side-group-body">
+            <button type="button" class="side-btn" id="btnSideRegister">+ Register Member</button>
+            <button type="button" class="side-btn" data-side="bank-online">Bank Online</button>
+            <button type="button" class="side-btn" data-side="payment-gw">Payment Gateway</button>
+            <button type="button" class="side-btn" data-side="reset-pass">Reset Password</button>
+          </div>
+        </div>
+
+        <div class="side-group">
+          <div class="side-group-header">
+            <span><i class="fa-solid fa-chart-simple"></i> Bets</span>
+          </div>
+          <div class="side-group-body">
+            <button type="button" class="side-btn" data-side="bets-table">Bets Table</button>
+            <button type="button" class="side-btn" data-side="list-bets">List Bets</button>
+            <button type="button" class="side-btn" data-side="bets-buangan">Bets Buangan</button>
+            <button type="button" class="side-btn" data-side="buangan-terpasang">Buangan Terpasang</button>
+            <button type="button" class="side-btn" data-side="outstanding">Outstanding Sportsbook</button>
+          </div>
+        </div>
+
+        <div class="side-group">
+          <div class="side-group-header">
+            <span><i class="fa-solid fa-gift"></i> Freebet, Bonus &amp; Promo</span>
+          </div>
+          <div class="side-group-body">
+            <button type="button" class="side-btn" data-side="bonus-all">Bonus All Player</button>
+            <button type="button" class="side-btn" data-side="pesan-all">Pesan All Player</button>
+            <button type="button" class="side-btn" data-side="history-all">History All Player</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN PANEL -->
+      <main class="main-card">
+        <div class="main-card-top">
+          <h1 class="main-card-title" id="mainPanelTitle">All Users</h1>
+          <button type="button" class="btn-add-user" id="btnOpenAddUser">+ Tambah User Baru</button>
+        </div>
+
+        <!-- FILTER TOOLBAR -->
+        <div class="filter-row">
+          <span>Search</span>
+          <select class="ctrl-select" id="searchFieldSelect">
+            <option value="username">Username</option>
+            <option value="fullName">Nama Lengkap</option>
+            <option value="phone">No. HP</option>
+          </select>
+          <input type="text" class="ctrl-input" id="searchKeywordInput" placeholder="Masukkan kata kunci..." />
+          <button type="button" class="btn-sm btn-dark-sm" id="btnSearchUsers">Search</button>
+
+          <span>Status</span>
+          <select class="ctrl-select" id="statusFilterSelect">
+            <option value="ALL">Semua Status</option>
+            <option value="Active">Active</option>
+            <option value="Suspend">Suspend</option>
+          </select>
+
+          <span>Sort</span>
+          <select class="ctrl-select" id="sortSelect">
+            <option value="join">Join Date</option>
+            <option value="balance_desc">Saldo Tertinggi</option>
+            <option value="username">Username A-Z</option>
+          </select>
+        </div>
+
+        <!-- CHECKBOXES & OTP ROW -->
+        <div class="opt-row">
+          <div class="opt-left">
+            <label><input type="checkbox" id="chkShowPassword" checked /> Show Password</label>
+            <label><input type="checkbox" id="chkShowPhone" /> Show Phone</label>
+            <button type="button" class="btn-sm btn-secondary-sm" id="btnRefreshUsers"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+
+          <div class="opt-right">
+            <span>Enter OTP</span>
+            <input type="text" class="ctrl-input" id="otpInput" placeholder="Masukkan OTP" style="width:110px;" />
+            <button type="button" class="btn-sm btn-primary-sm" id="btnSubmitOtp">Submit OTP</button>
+            <button type="button" class="btn-sm btn-secondary-sm" id="btnRequestOtp">Request OTP via Email</button>
+          </div>
+        </div>
+
+        <!-- LIST USERS TABLE BOX -->
+        <div class="list-box">
+          <div class="list-box-header">
+            <span><i class="fa-solid fa-list"></i> List Users</span>
+            <span class="list-box-hint">Klik badge <strong>Winrate/RTP</strong> untuk mengatur persentase kemenangan player</span>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;">No.</th>
+                  <th>Username</th>
+                  <th>Password / RTP</th>
+                  <th>IP Address &amp; Saldo</th>
+                  <th>Waktu Aktivitas</th>
+                  <th>Nama Lengkap</th>
+                  <th>Aktivitas Terakhir / Payment Account</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="usersListBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TRANSACTION QUEUE SECTION (TERHUBUNG DENGAN DEPOSIT/WITHDRAW & LOBBY) -->
+        <div class="list-box" style="margin-top:12px;" id="txQueueBox">
+          <div class="list-box-header">
+            <span><i class="fa-solid fa-money-bill-transfer"></i> Antrean &amp; Riwayat Transaksi (Deposit / Withdraw)</span>
+            <span class="list-box-hint">Setujui atau tolak transaksi player secara real-time</span>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID / Waktu</th>
+                  <th>Username</th>
+                  <th>Jenis</th>
+                  <th>Metode</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="txQueueBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT USER & SALDO -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="userModalTitle">Tambah User Baru</span>
+        <button type="button" class="btn-sm btn-danger-sm" id="btnCloseModal">&times;</button>
+      </div>
+      <form id="userForm">
+        <input type="hidden" id="editUserIndex" value="-1" />
+        <div class="form-field">
+          <label for="mUsername">Username</label>
+          <input type="text" id="mUsername" required placeholder="Contoh: Cendol4d" />
+        </div>
+        <div class="form-field">
+          <label for="mPassword">Password</label>
+          <input type="text" id="mPassword" required placeholder="Password player" />
+        </div>
+        <div class="form-field">
+          <label for="mFullName">Nama Lengkap</label>
+          <input type="text" id="mFullName" required placeholder="Contoh: BUDI SANTOSO" />
+        </div>
+        <div class="form-field">
+          <label for="mPhone">No. HP</label>
+          <input type="text" id="mPhone" placeholder="081234567890" />
+        </div>
+        <div class="form-field">
+          <label for="mBalance">Saldo (IDR)</label>
+          <input type="number" id="mBalance" min="0" step="1000" required />
+        </div>
+        <div class="form-field">
+          <label for="mRtp">Mode RTP / Winrate</label>
+          <select id="mRtp">
+            <option value="gacor">RTP+ GACOR (98%)</option>
+            <option value="normal">RTP+ NORMAL (90%)</option>
+            <option value="low">RTP- LOW (75%)</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:10px;">
+          <button type="button" class="btn-sm btn-secondary-sm" id="btnCancelModal">Batal</button>
+          <button type="submit" class="btn-sm btn-success-sm">Simpan User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-bar" id="toastBar"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-client.js"></script>
+  <script src="./balance-sync.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const USERS_KEY = 'upbet200_users';
+      const ACTIVE_USER_KEY = 'upbet200_active_user';
+      const BALANCE_KEY = 'virtual_coin_balance';
+      const TX_ADMIN_KEY = 'upbet200_transactions';
+      const TX_LOBBY_KEY = 'pg77_all_transactions';
+      const CHANNEL_NAME = 'upbet200_live_sync';
+
+      const liveCh = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toastBar');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      }
+
+      function formatIDR(num) {
+        return 'IDR ' + Math.max(0, Math.floor(Number(num) || 0)).toLocaleString('en-US');
+      }
+
+      function parseNum(v) {
+        const digits = String(v ?? '').replace(/[^\d]/g, '');
+        return digits ? Math.max(0, Math.floor(Number(digits))) : 0;
+      }
+
+      function getDefaultUsers() {
+        return [
+          {
+            username: 'Cendol4d',
+            password: 'password123',
+            fullName: 'CENDOL DAWET',
+            phone: '08126001122',
+            ip: '114.122.100.146',
+            locationOption: 'Medan, Sumatera Utara (GMT+7)',
+            lastActivity: '13 Des 2026 14:20',
+            paymentAccount: 'DANA - 08126001122',
+            status: 'Active',
+            balance: 1850000,
+            rtpMode: 'gacor'
+          },
+          {
+            username: 'oke123',
+            password: '123456',
+            fullName: 'OKE MANTAP',
+            phone: '08137002233',
+            ip: '114.122.100.146',
+            locationOption: 'Medan, Sumatera Utara (GMT+7)',
+            lastActivity: '13 Des 2026 13:55',
+            paymentAccount: 'BCA - 7781234560',
+            status: 'Active',
+            balance: 1250000,
+            rtpMode: 'normal'
+          },
+          {
+            username: 'zzzzz',
+            password: 'zzzz',
+            fullName: 'ZACKY PLAYER',
+            phone: '08526003344',
+            ip: '114.122.100.146',
+            locationOption: 'Medan, Sumatera Utara (GMT+7)',
+            lastActivity: '13 Des 2026 12:10',
+            paymentAccount: 'OVO - 08526003344',
+            status: 'Active',
+            balance: 808500,
+            rtpMode: 'normal'
+          }
+        ];
+      }
+
+      function readUsers() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(USERS_KEY) || 'null');
+          if (Array.isArray(raw) && raw.length > 0) return raw;
+          if (raw && typeof raw === 'object' && Object.keys(raw).length > 0) {
+            return Object.keys(raw).map(k => ({
+              username: raw[k]?.username || k,
+              password: raw[k]?.password || '123456',
+              fullName: raw[k]?.fullName || String(k).toUpperCase(),
+              phone: raw[k]?.phone || '-',
+              ip: raw[k]?.ip || '114.122.100.146',
+              locationOption: raw[k]?.locationOption || 'Medan, Sumatera Utara (GMT+7)',
+              lastActivity: raw[k]?.lastActivity || 'Baru saja',
+              paymentAccount: raw[k]?.paymentAccount || '-',
+              status: raw[k]?.status || 'Active',
+              balance: parseNum(raw[k]?.balance),
+              rtpMode: raw[k]?.rtpMode || 'normal'
+            }));
+          }
+        } catch (_) {}
+        const def = getDefaultUsers();
+        localStorage.setItem(USERS_KEY, JSON.stringify(def));
+        return def;
+      }
+
+      function saveUsers(list) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(list));
+      }
+
+      function getActiveUserName() {
+        return String(localStorage.getItem(ACTIVE_USER_KEY) || '').replace(/^"+|"+$/g, '').trim();
+      }
+
+      function syncActiveBalanceToStorage(username, newBalance, activityLabel = 'Update Admin') {
+        const cleanBal = Math.max(0, parseNum(newBalance));
+        const activeName = getActiveUserName();
+
+        if (!activeName || String(username).toLowerCase() === activeName.toLowerCase()) {
+          localStorage.setItem(BALANCE_KEY, String(cleanBal));
+        }
+
+        if (window.UpbetSupabase && window.UpbetSupabase.isConfigured()) {
+          window.UpbetSupabase.sbUpdate(
+            'profiles',
+            `username=eq.${encodeURIComponent(username)}`,
+            { balance: cleanBal, last_activity: activityLabel }
+          ).catch(() => {});
+        }
+
+        if (liveCh) {
+          try {
+            liveCh.postMessage({
+              source: 'admin',
+              type: 'admin_balance_updated',
+              detail: { username, balance: cleanBal, activity: activityLabel },
+              timestamp: Date.now()
+            });
+          } catch (_) {}
+        }
+      }
+
+      function getRtpBadge(u) {
+        const mode = u.rtpMode || 'normal';
+        if (mode === 'gacor') {
+          return `<span class="rtp-badge rtp-gacor" data-rtp-cycle="1">RTP+ GACOR (98%)</span>`;
+        }
+        if (mode === 'low') {
+          return `<span class="rtp-badge rtp-low" data-rtp-cycle="1">RTP- LOW (75%)</span>`;
+        }
+        return `<span class="rtp-badge rtp-normal" data-rtp-cycle="1">RTP+ NORMAL (90%)</span>`;
+      }
+
+      function getTransactions() {
+        let out = [];
+        try {
+          const a = JSON.parse(localStorage.getItem(TX_ADMIN_KEY) || '[]');
+          const b = JSON.parse(localStorage.getItem(TX_LOBBY_KEY) || '[]');
+          if (Array.isArray(a)) out = out.concat(a);
+          if (Array.isArray(b)) out = out.concat(b);
+        } catch (_) {}
+        return out;
+      }
+
+      function renderTable() {
+        const users = readUsers();
+        const activeName = getActiveUserName();
+
+        // Sinkronkan saldo user aktif ke baris yang sesuai bila ada perubahan dari lobby/game
+        const liveBalRaw = localStorage.getItem(BALANCE_KEY);
+        if (liveBalRaw !== null && activeName) {
+          const liveBal = parseNum(liveBalRaw);
+          const foundIdx = users.findIndex(u => String(u.username).toLowerCase() === activeName.toLowerCase());
+          if (foundIdx !== -1 && parseNum(users[foundIdx].balance) !== liveBal) {
+            users[foundIdx].balance = liveBal;
+            saveUsers(users);
+          }
+        }
+
+        const field = document.getElementById('searchFieldSelect').value;
+        const kw = (document.getElementById('searchKeywordInput').value || document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
+        const stFilter = document.getElementById('statusFilterSelect').value;
+        const sortBy = document.getElementById('sortSelect').value;
+        const showPass = document.getElementById('chkShowPassword').checked;
+        const showPhone = document.getElementById('chkShowPhone').checked;
+
+        let filtered = users.map((u, realIndex) => ({ ...u, realIndex }));
+
+        if (kw) {
+          filtered = filtered.filter(u => {
+            const val = String(u[field] ?? u.username ?? '').toLowerCase();
+            return val.includes(kw) || String(u.username).toLowerCase().includes(kw);
+          });
+        }
+
+        if (stFilter !== 'ALL') {
+          filtered = filtered.filter(u => (u.status || 'Active') === stFilter);
+        }
+
+        if (sortBy === 'balance_desc') {
+          filtered.sort((a, b) => parseNum(b.balance) - parseNum(a.balance));
+        } else if (sortBy === 'username') {
+          filtered.sort((a, b) => String(a.username).localeCompare(String(b.username)));
+        }
+
+        // Info panel summary
+        const totalBal = users.reduce((acc, u) => acc + parseNum(u.balance), 0);
+        const txs = getTransactions();
+        const pendingCount = txs.filter(t => String(t.status || t.note || '').toLowerCase().includes('pending')).length;
+
+        document.getElementById('infoTotalUsers').textContent = String(users.length);
+        document.getElementById('infoTotalBalance').textContent = formatIDR(totalBal);
+        document.getElementById('infoPendingTx').textContent = String(pendingCount);
+
+        const tbody = document.getElementById('usersListBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#6c757d; padding:16px;">Tidak ada data user yang cocok.</td></tr>`;
+        } else {
+          tbody.innerHTML = filtered.map((u, idx) => {
+            const bal = parseNum(u.balance);
+            const passText = showPass ? (u.password || '123456') : '••••••••';
+            const phoneLine = showPhone ? `<div style="font-size:10px; color:#0d6efd;">HP: ${u.phone || '-'}</div>` : '';
+            const st = u.status || 'Active';
+            const stClass = st === 'Suspend' ? 'suspend-st' : 'active-st';
+            const locSel = u.locationOption || 'Medan, Sumatera Utara (GMT+7)';
+
+            return `
+              <tr data-idx="${u.realIndex}">
+                <td>${idx + 1}</td>
+                <td>
+                  <strong>${u.username}</strong>
+                  ${activeName && activeName.toLowerCase() === String(u.username).toLowerCase() ? '<span style="color:#198754; font-size:10px; font-weight:700;">(Online)</span>' : ''}
+                  ${phoneLine}
+                </td>
+                <td>
+                  <div class="pass-line">Pass: <strong>${passText}</strong></div>
+                  ${getRtpBadge(u)}
+                </td>
+                <td>
+                  <select class="ctrl-select row-loc-select" style="height:21px; font-size:10.5px; margin-bottom:3px; width:100%; max-width:170px;">
+                    <option ${locSel.includes('Medan') ? 'selected' : ''}>Medan, Sumatera Utara (GMT+7)</option>
+                    <option ${locSel.includes('Jakarta') ? 'selected' : ''}>Jakarta, Indonesia (GMT+7)</option>
+                    <option ${locSel.includes('Singapore') ? 'selected' : ''}>Singapore (GMT+8)</option>
+                  </select>
+                  <div style="font-weight:700; color:#198754; font-size:11px;">Saldo: ${formatIDR(bal)}</div>
+                </td>
+                <td>${u.lastActivity || '-'}</td>
+                <td>${u.fullName || String(u.username).toUpperCase()}</td>
+                <td>${u.paymentAccount || '-'}</td>
+                <td>
+                  <div class="status-group">
+                    <select class="status-sel ${stClass} row-status-select">
+                      <option value="Active" ${st === 'Active' ? 'selected' : ''}>Active</option>
+                      <option value="Suspend" ${st === 'Suspend' ? 'selected' : ''}>Suspend</option>
+                    </select>
+                    <button type="button" class="btn-update-row btn-row-update">Update</button>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-icons">
+                    <button type="button" class="act-btn act-red btn-act-topup" title="Tambah Saldo +100,000"><i class="fa-solid fa-plus"></i></button>
+                    <button type="button" class="act-btn act-purple btn-act-deduct" title="Kurangi Saldo -100,000"><i class="fa-solid fa-minus"></i></button>
+                    <button type="button" class="act-btn act-orange btn-act-edit" title="Edit User &amp; Saldo"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="act-btn act-amber btn-act-rtp" title="Ubah Mode RTP"><i class="fa-solid fa-sliders"></i></button>
+                    <button type="button" class="act-btn act-green btn-act-delete" title="Hapus User"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Render Transaction Queue
+        const txBody = document.getElementById('txQueueBody');
+        if (txs.length === 0) {
+          txBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#6c757d; padding:12px;">Belum ada antrean transaksi.</td></tr>`;
+        } else {
+          txBody.innerHTML = txs.slice(0, 15).map((t, i) => {
+            const stText = t.status || t.note || 'Pending';
+            return `
+              <tr>
+                <td>${t.id || '-'}<br><span style="font-size:10px; color:#6c757d;">${t.time || '-'}</span></td>
+                <td><strong>${t.username || t.user || '-'}</strong></td>
+                <td>${t.type || '-'}</td>
+                <td>${t.method || t.title || '-'}</td>
+                <td style="font-weight:700; color:#198754;">${formatIDR(t.amount)}</td>
+                <td>${stText}</td>
+                <td>
+                  <button type="button" class="btn-sm btn-success-sm btn-tx-ok" data-tidx="${i}">Approve</button>
+                  <button type="button" class="btn-sm btn-danger-sm btn-tx-no" data-tidx="${i}">Reject</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // Event Delegasi pada Tabel Users
+      document.getElementById('usersListBody').addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-idx]');
+        if (!tr) return;
+        const idx = Number(tr.getAttribute('data-idx'));
+        const users = readUsers();
+        const u = users[idx];
+        if (!u) return;
+
+        if (e.target.closest('[data-rtp-cycle]') || e.target.closest('.btn-act-rtp')) {
+          const order = ['normal', 'gacor', 'low'];
+          const next = order[(order.indexOf(u.rtpMode || 'normal') + 1) % order.length];
+          u.rtpMode = next;
+          u.lastActivity = 'Ubah RTP (' + next.toUpperCase() + ')';
+          saveUsers(users);
+          renderTable();
+          showToast(`RTP ${u.username} diubah ke ${next.toUpperCase()}`);
+          return;
+        }
+
+        if (e.target.closest('.btn-row-update')) {
+          const selStatus = tr.querySelector('.row-status-select').value;
+          const selLoc = tr.querySelector('.row-loc-select').value;
+          u.status = selStatus;
+          u.locationOption = selLoc;
+          u.lastActivity = 'Update Status (' + selStatus + ')';
+          saveUsers(users);
+          renderTable();
+          showToast(`Status ${u.username}: ${selStatus}`);
+          return;
+        }
+
+        if (e.target.closest('.btn-act-topup')) {
+          const nextBal = parseNum(u.balance) + 100000;
+          u.balance = nextBal;
+          u.lastActivity = 'Topup +100,000';
+          saveUsers(users);
+          syncActiveBalanceToStorage(u.username, nextBal, u.lastActivity);
+          renderTable();
+          showToast(`Saldo ${u.username} +IDR 100,000`);
+          return;
+        }
+
+        if (e.target.closest('.btn-act-deduct')) {
+          const nextBal = Math.max(0, parseNum(u.balance) - 100000);
+          u.balance = nextBal;
+          u.lastActivity = 'Potong -100,000';
+          saveUsers(users);
+          syncActiveBalanceToStorage(u.username, nextBal, u.lastActivity);
+          renderTable();
+          showToast(`Saldo ${u.username} -IDR 100,000`);
+          return;
+        }
+
+        if (e.target.closest('.btn-act-edit')) {
+          openUserModal(idx, u);
+          return;
+        }
+
+        if (e.target.closest('.btn-act-delete')) {
+          if (confirm(`Hapus user ${u.username}?`)) {
+            users.splice(idx, 1);
+            saveUsers(users);
+            renderTable();
+            showToast(`User ${u.username} dihapus`);
+          }
+        }
+      });
+
+      // Transaksi Approve / Reject
+      document.getElementById('txQueueBody').addEventListener('click', (e) => {
+        const btnOk = e.target.closest('.btn-tx-ok');
+        const btnNo = e.target.closest('.btn-tx-no');
+        const btn = btnOk || btnNo;
+        if (!btn) return;
+        const i = Number(btn.getAttribute('data-tidx'));
+        const list = getTransactions();
+        const item = list[i];
+        if (!item) return;
+
+        const decision = btnOk ? 'Approved' : 'Rejected';
+        const amt = parseNum(item.amount);
+        const uname = item.username || item.user || '';
+        const users = readUsers();
+        const uidx = users.findIndex(x => String(x.username).toLowerCase() === String(uname).toLowerCase());
+
+        if (btnOk && uidx !== -1) {
+          const isWd = String(item.type || '').toLowerCase().includes('withdraw');
+          const nextBal = isWd ? Math.max(0, parseNum(users[uidx].balance) - amt) : parseNum(users[uidx].balance) + amt;
+          users[uidx].balance = nextBal;
+          users[uidx].lastActivity = `${decision} ${item.type || 'TX'}`;
+          saveUsers(users);
+          syncActiveBalanceToStorage(users[uidx].username, nextBal, users[uidx].lastActivity);
+        }
+
+        try {
+          const rawAdmin = JSON.parse(localStorage.getItem(TX_ADMIN_KEY) || '[]');
+          if (Array.isArray(rawAdmin) && rawAdmin[i]) {
+            rawAdmin[i].status = decision;
+            localStorage.setItem(TX_ADMIN_KEY, JSON.stringify(rawAdmin));
+          }
+        } catch (_) {}
+
+        renderTable();
+        showToast(`Transaksi ${decision}`);
+      });
+
+      // Modal Add / Edit User
+      const userModal = document.getElementById('userModal');
+      function openUserModal(idx = -1, u = null) {
+        document.getElementById('editUserIndex').value = String(idx);
+        document.getElementById('userModalTitle').textContent = idx >= 0 ? `Edit User: ${u.username}` : 'Tambah User Baru';
+        document.getElementById('mUsername').value = u ? u.username : '';
+        document.getElementById('mPassword').value = u ? (u.password || '123456') : '123456';
+        document.getElementById('mFullName').value = u ? (u.fullName || '') : '';
+        document.getElementById('mPhone').value = u ? (u.phone || '') : '081234567890';
+        document.getElementById('mBalance').value = u ? parseNum(u.balance) : 1250000;
+        document.getElementById('mRtp').value = u ? (u.rtpMode || 'normal') : 'normal';
+        userModal.classList.add('open');
+      }
+
+      document.getElementById('btnOpenAddUser').addEventListener('click', () => openUserModal(-1, null));
+      document.getElementById('btnSideRegister').addEventListener('click', () => openUserModal(-1, null));
+      document.getElementById('btnCloseModal').addEventListener('click', () => userModal.classList.remove('open'));
+      document.getElementById('btnCancelModal').addEventListener('click', () => userModal.classList.remove('open'));
+
+      document.getElementById('userForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById('editUserIndex').value);
+        const users = readUsers();
+        const username = document.getElementById('mUsername').value.trim();
+        const password = document.getElementById('mPassword').value;
+        const fullName = document.getElementById('mFullName').value.trim().toUpperCase();
+        const phone = document.getElementById('mPhone').value.trim();
+        const balance = parseNum(document.getElementById('mBalance').value);
+        const rtpMode = document.getElementById('mRtp').value;
+
+        if (!username) return;
+
+        const payload = {
+          username,
+          password,
+          fullName: fullName || username.toUpperCase(),
+          phone,
+          ip: '114.122.100.146',
+          locationOption: 'Medan, Sumatera Utara (GMT+7)',
+          lastActivity: 'Disimpan Admin',
+          paymentAccount: `DANA - ${phone || '-'}`,
+          status: 'Active',
+          balance,
+          rtpMode
+        };
+
+        if (idx >= 0 && users[idx]) {
+          users[idx] = { ...users[idx], ...payload };
+        } else {
+          users.push(payload);
+        }
+
+        saveUsers(users);
+        syncActiveBalanceToStorage(username, balance, 'Disimpan Admin');
+        userModal.classList.remove('open');
+        renderTable();
+        showToast(`Data ${username} tersimpan`);
+      });
+
+      // Sidebar & Filter Controls
+      document.querySelectorAll('.side-btn[data-side]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.side-btn[data-side]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const key = btn.getAttribute('data-side');
+          document.getElementById('mainPanelTitle').textContent = btn.textContent.trim();
+          if (key === 'bonus-all') {
+            const users = readUsers().map(u => ({ ...u, balance: parseNum(u.balance) + 50000, lastActivity: 'Bonus All +50k' }));
+            saveUsers(users);
+            const active = getActiveUserName();
+            const actObj = users.find(u => String(u.username).toLowerCase() === active.toLowerCase());
+            if (actObj) syncActiveBalanceToStorage(actObj.username, actObj.balance, 'Bonus All +50k');
+            renderTable();
+            showToast('Bonus +IDR 50,000 dikirim ke semua player');
+          } else {
+            showToast(`Menu ${btn.textContent.trim()} aktif`);
+          }
+        });
+      });
+
+      document.getElementById('btnSearchUsers').addEventListener('click', renderTable);
+      document.getElementById('searchKeywordInput').addEventListener('input', renderTable);
+      document.getElementById('globalSearchInput').addEventListener('input', renderTable);
+      document.getElementById('statusFilterSelect').addEventListener('change', renderTable);
+      document.getElementById('sortSelect').addEventListener('change', renderTable);
+      document.getElementById('chkShowPassword').addEventListener('change', renderTable);
+      document.getElementById('chkShowPhone').addEventListener('change', renderTable);
+      document.getElementById('btnRefreshUsers').addEventListener('click', () => {
+        renderTable();
+        showToast('Data diperbarui');
+      });
+
+      document.getElementById('btnRequestOtp').addEventListener('click', () => {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById('otpInput').value = code;
+        showToast(`OTP dikirim: ${code}`);
+      });
+
+      document.getElementById('btnSubmitOtp').addEventListener('click', () => {
+        const val = document.getElementById('otpInput').value.trim();
+        showToast(val ? `OTP ${val} terverifikasi` : 'Masukkan kode OTP terlebih dahulu');
+      });
+
+      document.querySelectorAll('[data-toast]').forEach(el => {
+        el.addEventListener('click', () => showToast(el.getAttribute('data-toast')));
+      });
+
+      document.getElementById('btnLogoutAdmin').addEventListener('click', () => {
+        showToast('Sesi Admin aktif (lokal)');
+      });
+
+      // Jam live
+      function updateClock() {
+        const now = new Date();
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const dName = days[now.getDay()];
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = months[now.getMonth()];
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mi = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('liveClockText').innerHTML =
+          `<i class="fa-regular fa-clock"></i> ${dName}, ${dd} ${mm} ${yyyy} ${hh}:${mi}:${ss} (GMT+7)`;
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      // Sinkronisasi Real-Time antar Tab & Lobby/Game
+      window.addEventListener('storage', renderTable);
+      window.addEventListener('balanceUpdated', renderTable);
+      if (liveCh) {
+        liveCh.addEventListener('message', (ev) => {
+          if (!ev || !ev.data || ev.data.source === 'admin') return;
+          renderTable();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', renderTable);
+    })();
+  </script>
+</body>
+</html>
